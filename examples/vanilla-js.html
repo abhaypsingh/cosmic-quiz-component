@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Quiz - Vanilla JS Example</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        #quiz-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        .intro {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 2rem;
+            border-radius: 1rem;
+            color: white;
+        }
+        
+        .intro h1 {
+            margin-bottom: 1rem;
+        }
+        
+        .intro button {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #2563eb 0%, #4c1d95 100%);
+            color: white;
+            border: none;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .intro button:hover {
+            transform: scale(1.05);
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="quiz-container"></div>
+    
+    <div class="intro" id="intro">
+        <h1>🌌 Cosmic Quiz Demo</h1>
+        <p>Experience the revolutionary circular quiz interface</p>
+        <button onclick="startQuiz()">Begin Cosmic Journey</button>
+    </div>
+
+    <script type="module">
+        // Import the cosmic quiz (in production, this would be from npm)
+        import CosmicQuiz from '../src/index.js';
+        
+        // Sample questions about space and cosmos
+        const cosmicQuestions = [
+            {
+                question: "What is the largest planet in our solar system?",
+                options: ["Earth", "Mars", "Jupiter", "Saturn"],
+                correctAnswer: 2,
+                explanation: "Jupiter is the largest planet in our solar system."
+            },
+            {
+                question: "What is the closest star to Earth?",
+                options: ["Proxima Centauri", "Alpha Centauri", "Sirius", "The Sun"],
+                correctAnswer: 3,
+                explanation: "The Sun is our closest star at about 93 million miles away."
+            },
+            {
+                question: "How many moons does Mars have?",
+                options: ["None", "One", "Two", "Four"],
+                correctAnswer: 2,
+                explanation: "Mars has two small moons: Phobos and Deimos."
+            },
+            {
+                question: "What is a light-year a measure of?",
+                options: ["Time", "Distance", "Speed", "Brightness"],
+                correctAnswer: 1,
+                explanation: "A light-year is the distance light travels in one year."
+            },
+            {
+                question: "Which planet is known as the 'Red Planet'?",
+                options: ["Venus", "Mars", "Jupiter", "Mercury"],
+                correctAnswer: 1,
+                explanation: "Mars appears red due to iron oxide on its surface."
+            },
+            {
+                question: "What is the name of our galaxy?",
+                options: ["Andromeda", "Whirlpool", "Milky Way", "Sombrero"],
+                correctAnswer: 2,
+                explanation: "We live in the Milky Way galaxy."
+            },
+            {
+                question: "Which planet has the most moons?",
+                options: ["Jupiter", "Saturn", "Uranus", "Neptune"],
+                correctAnswer: 1,
+                explanation: "Saturn has 146 confirmed moons, the most in our solar system."
+            },
+            {
+                question: "What causes the phases of the Moon?",
+                options: ["Earth's shadow", "The Moon's rotation", "The Moon's orbit around Earth", "Solar eclipses"],
+                correctAnswer: 2,
+                explanation: "The Moon's phases are caused by its changing position relative to Earth and the Sun."
+            },
+            {
+                question: "What is the hottest planet in our solar system?",
+                options: ["Mercury", "Venus", "Mars", "Jupiter"],
+                correctAnswer: 1,
+                explanation: "Venus is the hottest due to its thick atmosphere and greenhouse effect."
+            },
+            {
+                question: "How long does it take light from the Sun to reach Earth?",
+                options: ["8 seconds", "8 minutes", "8 hours", "8 days"],
+                correctAnswer: 1,
+                explanation: "Light from the Sun takes approximately 8 minutes and 20 seconds to reach Earth."
+            }
+        ];
+        
+        let quizInstance = null;
+        
+        window.startQuiz = function() {
+            document.getElementById('intro').classList.add('hidden');
+            
+            // Initialize the cosmic quiz
+            quizInstance = new CosmicQuiz('#quiz-container', {
+                questions: cosmicQuestions,
+                soundEnabled: true,
+                particleEnabled: true,
+                rotationSpeed: 0.5,
+                theme: 'cosmic',
+                onAnswer: (answer) => {
+                    console.log('Answer:', answer);
+                    
+                    // Show explanation briefly
+                    if (answer.isCorrect) {
+                        const question = cosmicQuestions[answer.questionIndex];
+                        if (question.explanation) {
+                            // Could show a toast notification here
+                            console.log('Explanation:', question.explanation);
+                        }
+                    }
+                },
+                onComplete: (result) => {
+                    console.log('Quiz Complete!', result);
+                    
+                    // Show custom completion message
+                    setTimeout(() => {
+                        if (result.percentage >= 80) {
+                            alert('🌟 Cosmic Master! You have exceptional knowledge of the universe!');
+                        } else if (result.percentage >= 60) {
+                            alert('✨ Space Explorer! Good journey through the cosmos!');
+                        } else {
+                            alert('🚀 Keep exploring! The universe has many mysteries to discover!');
+                        }
+                    }, 500);
+                }
+            });
+        };
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && quizInstance) {
+                if (confirm('Are you sure you want to exit the quiz?')) {
+                    quizInstance.destroy();
+                    document.getElementById('intro').classList.remove('hidden');
+                }
+            }
+        });
+        
+        // For demo purposes, expose the quiz instance
+        window.cosmicQuiz = quizInstance;
+    </script>
+</body>
+</html>
